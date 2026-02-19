@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Dashboard - Agricert</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 24px;
+        }
+
+        .header .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .header .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .welcome-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .welcome-section h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .welcome-section p {
+            color: #666;
+        }
+
+        .status-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .status-card h3 {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .status-indicator.Pending {
+            background: #fef3c7;
+            color: #f59e0b;
+            border: 2px solid #f59e0b;
+        }
+
+        .status-indicator.Certified {
+            background: #d1fae5;
+            color: #10b981;
+            border: 2px solid #10b981;
+        }
+
+        .status-indicator.Declined {
+            background: #fee2e2;
+            color: #ef4444;
+            border: 2px solid #ef4444;
+        }
+
+        .status-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .info-card h3 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .info-item {
+            display: flex;
+            margin-bottom: 15px;
+        }
+
+        .info-item .label {
+            font-weight: 600;
+            color: #666;
+            width: 140px;
+            flex-shrink: 0;
+        }
+
+        .info-item .value {
+            color: #333;
+        }
+
+        .history-card {
+            grid-column: 1 / -1;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .history-table th {
+            background: #f8f9fa;
+            color: #666;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .history-table td {
+            color: #333;
+            font-size: 14px;
+        }
+
+        .history-table .status-cell {
+            font-weight: 600;
+        }
+
+        .history-table .status-cell.Pending { color: #f59e0b; }
+        .history-table .status-cell.Certified { color: #10b981; }
+        .history-table .status-cell.Declined { color: #ef4444; }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .edit-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .edit-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .edit-btn:hover {
+            background: #5568d3;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .save-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .save-btn:hover {
+            background: #059669;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Agricert Farmer Dashboard</h1>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h2>Welcome, <span id="farmerName">Farmer</span>!</h2>
+            <p>View your certification status and manage your farm details below.</p>
+        </div>
+
+        <!-- Status Card -->
+        <div class="status-card">
+            <h3>Your Certification Status</h3>
+            <div id="statusIndicator" class="status-indicator Pending">
+                <div class="status-icon">⏳</div>
+                <div>Pending</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Personal Information -->
+            <div class="info-card">
+                <h3>Personal Information</h3>
+                <div class="info-item">
+                    <span class="label">Name:</span>
+                    <span class="value" id="infoName">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Email:</span>
+                    <span class="value" id="infoEmail">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Phone:</span>
+                    <span class="value" id="infoPhone">-</span>
+                </div>
+
+                <div class="edit-section">
+                    <button class="edit-btn" onclick="toggleEdit()">Edit Profile</button>
+                    
+                    <div id="editForm" class="hidden">
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="text" id="editPhone" placeholder="Enter phone number">
+                        </div>
+                        <button class="save-btn" onclick="saveProfile()">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Farm Information -->
+            <div class="info-card">
+                <h3>Farm Information</h3>
+                <div class="info-item">
+                    <span class="label">Farm Name:</span>
+                    <span class="value" id="infoFarmName">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Location:</span>
+                    <span class="value" id="infoFarmLocation">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Farm Size:</span>
+                    <span class="value" id="infoFarmSize">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Crops Grown:</span>
+                    <span class="value" id="infoCrops">-</span>
+                </div>
+
+                <div class="edit-section">
+                    <button class="edit-btn" onclick="toggleFarmEdit()">Edit Farm Details</button>
+                    
+                    <div id="editFarmForm" class="hidden">
+                        <div class="form-group">
+                            <label>Farm Name</label>
+                            <input type="text" id="editFarmName" placeholder="Enter farm name">
+                        </div>
+                        <div class="form-group">
+                            <label>Location</label>
+                            <input type="text" id="editFarmLocation" placeholder="Enter farm location">
+                        </div>
+                        <div class="form-group">
+                            <label>Farm Size</label>
+                            <input type="text" id="editFarmSize" placeholder="e.g., 5 acres">
+                        </div>
+                        <div class="form-group">
+                            <label>Crops Grown</label>
+                            <input type="text" id="editCrops" placeholder="e.g., Coffee, Tea">
+                        </div>
+                        <button class="save-btn" onclick="saveFarmDetails()">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status History -->
+            <div class="info-card history-card">
+                <h3>Status History</h3>
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTable">
+                        <tr>
+                            <td colspan="3" class="loading">Loading history...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let farmerData = null;
+
+        // Check farmer login
+        function checkAuth() {
+            const farmerData = localStorage.getItem('farmerUser');
+            if (!farmerData) {
+                window.location.href = 'me.html';
+                return null;
+            }
+            return JSON.parse(farmerData);
+        }
+
+        // Load farmer data
+        async function loadFarmer() {
+            const user = checkAuth();
+            if (!user) return;
+
+            try {
+                const response = await fetch(`${API_URL}/farmers/${user.id}`);
+                farmerData = await response.json();
+                
+                if (response.ok) {
+                    displayFarmerData();
+                } else {
+                    alert('Error loading farmer data');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Connection error. Make sure server is running.');
+            }
+        }
+
+        // Display farmer data
+        function displayFarmerData() {
+            // Update name
+            document.getElementById('farmerName').textContent = farmerData.name;
+            document.getElementById('infoName').textContent = farmerData.name;
+            document.getElementById('infoEmail').textContent = farmerData.email;
+            document.getElementById('infoPhone').textContent = farmerData.phone || 'Not set';
+            document.getElementById('infoFarmName').textContent = farmerData.farmName || 'Not set';
+            document.getElementById('infoFarmLocation').textContent = farmerData.farmLocation || 'Not set';
+            document.getElementById('infoFarmSize').textContent = farmerData.farmSize || 'Not set';
+            document.getElementById('infoCrops').textContent = farmerData.crops || 'Not set';
+
+            // Update status indicator
+            const statusIndicator = document.getElementById('statusIndicator');
+            statusIndicator.className = `status-indicator ${farmerData.certificationStatus}`;
+            
+            let icon = '⏳';
+            if (farmerData.certificationStatus === 'Certified') icon = '✅';
+            if (farmerData.certificationStatus === 'Declined') icon = '❌';
+            
+            statusIndicator.innerHTML = `
+                <div class="status-icon">${icon}</div>
+                <div>${farmerData.certificationStatus}</div>
+            `;
+
+            // Update edit form values
+            document.getElementById('editPhone').value = farmerData.phone || '';
+            document.getElementById('editFarmName').value = farmerData.farmName || '';
+            document.getElementById('editFarmLocation').value = farmerData.farmLocation || '';
+            document.getElementById('editFarmSize').value = farmerData.farmSize || '';
+            document.getElementById('editCrops').value = farmerData.crops || '';
+
+            // Display status history
+            displayStatusHistory();
+        }
+
+        // Display status history
+        function displayStatusHistory() {
+            const history = farmerData.statusHistory || [];
+            
+            if (history.length === 0) {
+                document.getElementById('historyTable').innerHTML = `
+                    <tr>
+                        <td colspan="3">No history available</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Sort by date descending
+            const sortedHistory = [...history].sort((a, b) => new Date(b.changedAt) - new Date(a.changedAt));
+
+            document.getElementById('historyTable').innerHTML = sortedHistory.map(item => `
+                <tr>
+                    <td>${new Date(item.changedAt).toLocaleString()}</td>
+                    <td class="status-cell ${item.status}">${item.status}</td>
+                    <td>${item.notes || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Toggle edit profile
+        function toggleEdit() {
+            const form = document.getElementById('editForm');
+            form.classList.toggle('hidden');
+        }
+
+        // Toggle edit farm
+        function toggleFarmEdit() {
+            const form = document.getElementById('editFarmForm');
+            form.classList.toggle('hidden');
+        }
+
+        // Save profile
+        async function saveProfile() {
+            const phone = document.getElementById('editPhone').value;
+
+            try {
+                const response = await fetch(`${API_URL}/farmers/${farmerData._id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone })
+                });
+
+                if (response.ok) {
+                    alert('Profile updated successfully!');
+                    toggleEdit();
+                    loadFarmer();
+                } else {
+                    const data = await response.json();
+                    alert(data.message || 'Error updating profile');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Connection error');
+            }
+        }
+
+        // Save farm details
+        async function saveFarmDetails() {
+            const farmName = document.getElementById('editFarmName').value;
+            const farmLocation = document.getElementById('editFarmLocation').value;
+            const farmSize = document.getElementById('editFarmSize').value;
+            const crops = document.getElementById('editCrops').value;
+
+            try {
+                const response = await fetch(`${API_URL}/farmers/${farmerData._id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ farmName, farmLocation, farmSize, crops })
+                });
+
+                if (response.ok) {
+                    alert('Farm details updated successfully!');
+                    toggleFarmEdit();
+                    loadFarmer();
+                } else {
+                    const data = await response.json();
+                    alert(data.message || 'Error updating farm details');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Connection error');
+            }
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('farmerUser');
+            window.location.href = 'me.html';
+        }
+
+        // Initialize
+        loadFarmer();
+    </script>
+</body>
+</html>

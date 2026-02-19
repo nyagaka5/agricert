@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Admin - Agricert</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #f5f5f5;
+            margin: 0;
+        }
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h1 { color: #333; }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover { background: #5568d3; }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .success { background: #d1fae5; color: #10b981; }
+        .error { background: #fee2e2; color: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Create Admin Account</h1>
+        <p>Click the button to create the admin user</p>
+        <button onclick="createAdmin()">Create Admin</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function createAdmin() {
+            const result = document.getElementById('result');
+            result.textContent = 'Creating admin...';
+            result.className = '';
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/admin/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Admin',
+                        email: 'admin@agricert.com',
+                        password: 'admin123'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    result.textContent = 'Admin created! Now login with admin@agricert.com / admin123';
+                    result.className = 'success';
+                } else {
+                    result.textContent = data.message || 'Error creating admin';
+                    result.className = 'error';
+                }
+            } catch (error) {
+                result.textContent = 'Server not running. Start server with "npm start"';
+                result.className = 'error';
+            }
+        }
+    </script>
+</body>
+</html>

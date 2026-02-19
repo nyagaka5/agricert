@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In / Sign Up - Agricert</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+        }
+
+        .form-container {
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .switch-form {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .switch-form p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .switch-form a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .switch-form a:hover {
+            text-decoration: underline;
+        }
+
+        .form-box {
+            display: none;
+        }
+
+        .form-box.active {
+            display: block;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f0f0f0;
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 30px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab:hover:not(.active) {
+            background: #e0e0e0;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e0e0e0;
+        }
+
+        .divider span {
+            padding: 0 15px;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .social-login {
+            display: flex;
+            gap: 10px;
+        }
+
+        .social-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .social-btn:hover {
+            border-color: #667eea;
+            background: #f8f8ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-container">
+            <div class="header">
+                <h1>Agricert</h1>
+                <p>Welcome back! Please sign in to continue</p>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" onclick="showForm('signin')">Sign In</div>
+                <div class="tab" onclick="showForm('signup')">Sign Up</div>
+            </div>
+
+            <!-- Sign In Form -->
+            <div class="form-box active" id="signin-form">
+                <form onsubmit="handleSignIn(event)">
+                    <div class="form-group">
+                        <label for="signin-email">Email Address</label>
+                        <input type="email" id="signin-email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signin-password">Password</label>
+                        <input type="password" id="signin-password" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn">Sign In</button>
+                </form>
+
+                <div class="switch-form">
+                    <p>Don't have an account? <a href="#" onclick="showForm('signup'); return false;">Sign Up</a></p>
+                </div>
+            </div>
+
+            <!-- Sign Up Form -->
+            <div class="form-box" id="signup-form">
+                <form onsubmit="handleSignUp(event)">
+                    <div class="form-group">
+                        <label for="signup-name">Full Name</label>
+                        <input type="text" id="signup-name" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email">Email Address</label>
+                        <input type="email" id="signup-email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input type="password" id="signup-password" placeholder="Create a password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-confirm">Confirm Password</label>
+                        <input type="password" id="signup-confirm" placeholder="Confirm your password" required>
+                    </div>
+                    
+                    <!-- Farm Details -->
+                    <div class="form-group">
+                        <label for="signup-farmname">Farm Name (Optional)</label>
+                        <input type="text" id="signup-farmname" placeholder="Enter your farm name">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-location">Farm Location (Optional)</label>
+                        <input type="text" id="signup-location" placeholder="e.g., Nairobi, Kenya">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-size">Farm Size (Optional)</label>
+                        <input type="text" id="signup-size" placeholder="e.g., 5 acres">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-crops">Crops Grown (Optional)</label>
+                        <input type="text" id="signup-crops" placeholder="e.g., Coffee, Tea, Vegetables">
+                    </div>
+                    
+                    <button type="submit" class="btn">Sign Up</button>
+                </form>
+
+                <div class="switch-form">
+                    <p>Already have an account? <a href="#" onclick="showForm('signin'); return false;">Sign In</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api/auth';
+        
+        function showForm(formType) {
+            // Update tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            if (formType === 'signin') {
+                tabs[0].classList.add('active');
+                document.querySelector('.header p').textContent = 'Welcome back! Please sign in to continue';
+            } else {
+                tabs[1].classList.add('active');
+                document.querySelector('.header p').textContent = 'Create an account to get started';
+            }
+
+            // Update form visibility
+            const forms = document.querySelectorAll('.form-box');
+            forms.forEach(form => form.classList.remove('active'));
+            document.getElementById(formType + '-form').classList.add('active');
+        }
+
+        async function handleSignIn(event) {
+            event.preventDefault();
+            const email = document.getElementById('signin-email').value;
+            const password = document.getElementById('signin-password').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/signin`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Store user data and redirect based on role
+                    if (data.user.role === 'admin') {
+                        localStorage.setItem('adminUser', JSON.stringify(data.user));
+                        window.location.href = 'admin.html';
+                    } else {
+                        localStorage.setItem('farmerUser', JSON.stringify(data.user));
+                        window.location.href = 'farmer-dashboard.html';
+                    }
+                } else {
+                    alert(data.message || 'Sign in failed');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Connection error. Make sure the server is running.');
+            }
+        }
+
+        async function handleSignUp(event) {
+            event.preventDefault();
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-confirm').value;
+            
+            // Farm details
+            const farmName = document.getElementById('signup-farmname').value;
+            const farmLocation = document.getElementById('signup-location').value;
+            const farmSize = document.getElementById('signup-size').value;
+            const crops = document.getElementById('signup-crops').value;
+
+            if (password !== confirm) {
+                alert('Passwords do not match!');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/signup`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        name, 
+                        email, 
+                        password,
+                        farmName,
+                        farmLocation,
+                        farmSize,
+                        crops
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('Account created successfully! Please sign in.');
+                    showForm('signin');
+                    // Clear form
+                    document.getElementById('signup-form').reset();
+                } else {
+                    alert(data.message || 'Registration failed');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Connection error. Make sure the server is running.');
+            }
+        }
+    </script>
+</body>
+</html>
